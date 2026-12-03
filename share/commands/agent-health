@@ -67,8 +67,9 @@ fi
 # otherwise we are before the first agent run or in bootstrap promises
 if [ -e "${CFE_DIR}/outputs/previous" ]
 then
-  grep -E "FATAL:|Fatal :|could not get an updated configuration" "${CFE_DIR}/outputs/previous" > /dev/null
-  if [ $? -ne 1 ]
+  # Ignore command output lines (Q: ...), which can legitimately contain "FATAL:"
+  if grep -vE '[[:space:]]Q: "' "${CFE_DIR}/outputs/previous" \
+     | grep -qE "FATAL:|Fatal :|could not get an updated configuration"
   then
     echo "Connection errors in Rudder agent last run"
     [ -z "${NRPE}" ] && echo "See ${CFE_DIR}/outputs/previous for more details"
