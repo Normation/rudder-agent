@@ -39,6 +39,7 @@ service_enable() {
 
   CMD=""
   if systemctl list-units --type service --all ${service}.service 2>&1 | grep -q '\b1 loaded units listed'; then
+    [ "${action}" = "enable" ] && systemctl -q is-enabled ${service} && return 0
     systemctl ${action} ${service}
   else
     # there is no standard way to disable a service in this case
