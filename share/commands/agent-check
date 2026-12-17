@@ -220,7 +220,10 @@ check_policy_server_or_exit() {
 # and not too many agents
 check_and_fix_cfengine_processes() {
   # rudder-cf-execd must be enabled in systemd to be able to start it
-  service_enable rudder-cf-execd enable
+  if ! systemctl is-enabled rudder-cf-execd > /dev/null
+  then
+    service_enable rudder-cf-execd enable
+  fi
 
   # if cf-agent is running for itoo long, it is dead!
   # do this first since it might bring down some cf-execd with it
