@@ -388,8 +388,10 @@ check_and_fix_inputs() {
 check_and_fix_inventory() {
   # age in hours
   inventory_age=$(perl -e '(@i) = stat($ARGV[0]); printf "%ld\n", (time-$i[9])/3600' ${RUDDER_VAR}/tmp/inventory_sent)
-  # 72 hours = 3 days
-  if [ "${inventory_age}" -gt 72 ] || [ "${INVENTORY_NEEDED}" = "true" ]
+  # inventory must be run after a reboot
+  uptime_hours=$(awk '{ print int($1 / 3600) }' /proc/uptime)
+  # 72 hours = 3 days, (-gt to because this is a catch up, let 1h for the  normal process to happen)
+  if [ "${inventory_age}" -gt 72 ] || [ "${inventory_age}" -gt "${uptime_hours}" ] [ "${INVENTORY_NEEDED}" = "true" ]
   then
     [ "$QUIET" = false ] && printf "INFO: Inventory older than 3 days, resending ..."
     rudder agent inventory ${OPT}
